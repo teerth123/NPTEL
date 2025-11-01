@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPTEL Quiz Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: hsl(240, 10%, 3.9%);
+            color: hsl(0, 0%, 98%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: hsl(240, 5.9%, 10%);
+            border-radius: 8px;
+            border: 1px solid hsl(240, 3.7%, 15.9%);
+        }
+
+        .title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .score {
+            font-size: 18px;
+            font-weight: 500;
+            color: hsl(0, 0%, 98%);
+            background-color: hsl(240, 3.7%, 15.9%);
+            padding: 10px 20px;
+            border-radius: 6px;
+        }
+
+        .question-card {
+            background-color: hsl(240, 5.9%, 10%);
+            border: 1px solid hsl(240, 3.7%, 15.9%);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            color: hsl(240, 5%, 64.9%);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            color: hsl(0, 0%, 98%);
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background-color: hsl(240, 3.7%, 15.9%);
+            border: 2px solid hsl(240, 3.7%, 15.9%);
+            border-radius: 6px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            color: hsl(0, 0%, 98%);
+        }
+
+        .option:hover {
+            background-color: hsl(240, 5.9%, 20%);
+            border-color: hsl(240, 5%, 34.9%);
+        }
+
+        .option.selected {
+            border-color: hsl(0, 0%, 98%);
+            background-color: hsl(240, 5.9%, 20%);
+        }
+
+        .option.correct {
+            background-color: hsl(142, 76%, 16%);
+            border-color: hsl(142, 71%, 45%);
+            color: hsl(0, 0%, 98%);
+        }
+
+        .option.incorrect {
+            background-color: hsl(0, 84%, 20%);
+            border-color: hsl(0, 72%, 51%);
+            color: hsl(0, 0%, 98%);
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .button-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            background-color: hsl(0, 0%, 98%);
+            color: hsl(240, 10%, 3.9%);
+            border: none;
+            border-radius: 6px;
+            padding: 12px 32px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background-color: hsl(240, 5%, 84%);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .completion-screen {
+            text-align: center;
+            padding: 60px 30px;
+        }
+
+        .completion-screen h2 {
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .completion-screen .final-score {
+            font-size: 48px;
+            font-weight: 700;
+            margin: 30px 0;
+            color: hsl(142, 71%, 45%);
+        }
+
+        .completion-screen p {
+            font-size: 18px;
+            color: hsl(240, 5%, 64.9%);
+            margin-bottom: 30px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .question-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 16px;
+            }
+
+            .option {
+                padding: 14px 16px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">NPTEL Quiz Test</div>
+            <div class="score" id="scoreDisplay">Score: 0/0</div>
+        </div>
+
+        <div id="quizContainer">
+            <div class="question-card">
+                <div class="question-number" id="questionNumber"></div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+            </div>
+            <div class="button-container">
+                <button class="btn" id="nextBtn" onclick="nextQuestion()">Next Question</button>
+            </div>
+        </div>
+
+        <div id="completionScreen" class="question-card completion-screen hidden">
+            <h2>Quiz Completed! 🎉</h2>
+            <div class="final-score" id="finalScore"></div>
+            <p>You've completed all the questions!</p>
+            <button class="btn" onclick="restartQuiz()">Start Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Which of the following is an automated method for dimensionality reduction?",
+                options: ["PCA", "t-SNE", "Auto-encoders", "Both a and b"],
+                correct: 3
+            },
+            {
+                question: "The major difference between user-user based collaborative filtering (UBCF) and item-item based collaborative filtering (IBCF) is",
+                options: ["UBCF is faster than IBCF", "IBCF is more accurate than UBCF", "All computations can be done offline only in case of IBCF", "UBCF requires more memory"],
+                correct: 2
+            },
+            {
+                question: "The probability that a transaction contains product X also contains product Y is called",
+                options: ["Support", "Confidence", "Lift", "Association"],
+                correct: 1
+            },
+            {
+                question: "A frequent item set satisfying minimum support count contains 3 items. How many association rules can be generated from this?",
+                options: ["3", "4", "5", "6"],
+                correct: 3
+            },
+            {
+                question: "Market equilibrium comes at the price at which the quantity supplied is ___ the quantity demanded",
+                options: ["Greater than", "Less than", "Equal to", "Not related to"],
+                correct: 2
+            },
+            {
+                question: "E-Commerce is a driver of dynamic pricing. Which of the following has made this possible?",
+                options: ["Real-time data analytics", "Customer behavior tracking", "Automated pricing algorithms", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "In which of the dynamic pricing models, customer preference and buying patterns can be utilized to decide the price?",
+                options: ["Time-based models", "Data driven models", "Competition-based models", "Cost-based models"],
+                correct: 1
+            },
+            {
+                question: "In reverse auction the price ___ over the time. In the Dutch auction price ___ over the time.",
+                options: ["Increases, increases", "Increases, decreases", "Decreases, decreases", "Decreases, increases"],
+                correct: 2
+            },
+            {
+                question: "Dynamic pricing is age old and natural, still businesses prefer fixed pricing. Which of the following is the reason to do so?",
+                options: ["Customer trust", "Simplicity in implementation", "Regulatory compliance", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "The price of a particular configuration of Dell laptop is different in different countries. This is an example of",
+                options: ["Temporal price differentiation", "Spatial price differentiation", "Quality-based pricing", "Dynamic pricing"],
+                correct: 1
+            },
+            {
+                question: "When you request details of financial transactions from the tax department, this relates to which security principle?",
+                options: ["Encryption", "Authentication", "Authorization", "Auditing"],
+                correct: 3
+            },
+            {
+                question: "Denial of Service (DoS) attacks typically target which layer of the TCP/IP protocol stack?",
+                options: ["Network", "Transport", "Application", "Physical"],
+                correct: 2
+            },
+            {
+                question: "The strength of a cryptographic algorithm increases with:",
+                options: ["Key: low", "Key: high", "Key: medium", "Key size doesn't matter"],
+                correct: 1
+            },
+            {
+                question: "Fraudulent emails pretending to be from legitimate institutions to steal personal credentials is called:",
+                options: ["Spoofing", "Phishing", "Pharming", "Spamming"],
+                correct: 1
+            },
+            {
+                question: "Hash functions primarily detect:",
+                options: ["Sender's identity", "Changing content of message", "Receiver's identity", "Network route"],
+                correct: 1
+            },
+            {
+                question: "TLS protocol uses:",
+                options: ["Only symmetric key algorithms", "Only asymmetric key algorithms", "Both symmetric and asymmetric key algorithms", "Neither symmetric nor asymmetric"],
+                correct: 2
+            },
+            {
+                question: "Digital certificate verification requires:",
+                options: ["User's private key", "User's public key", "Certifying Authority's public key", "Certifying Authority's private key"],
+                correct: 2
+            },
+            {
+                question: "Service demand = 1/throughput. If throughput is 19.3, service demand is:",
+                options: ["0.051694 sec", "0.061694 sec", "0.071694 sec", "0.081694 sec"],
+                correct: 0
+            },
+            {
+                question: "When cached session states are available and valid:",
+                options: ["Handshake time reduces", "New symmetric key exchange isn't needed", "Record protocol execution time remains unchanged", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "Which of the following activities does a Certifying Authority perform?",
+                options: ["Digital certificate issuance only", "Digital certificate validation only", "Digital certificate issuance, validation and revocation", "None of the above"],
+                correct: 2
+            },
+            {
+                question: "Which of the following is a measure of how quickly a web page loads completely?",
+                options: ["Bandwidth", "Latency", "Response time", "Throughput"],
+                correct: 2
+            },
+            {
+                question: "What technique is used to distribute incoming network traffic across multiple servers to ensure no single server becomes overwhelmed?",
+                options: ["Dynamic load balancing", "Static routing", "Packet filtering", "Bandwidth throttling"],
+                correct: 0
+            },
+            {
+                question: "Which of the following can improve website performance by storing copies of files or pages closer to the user?",
+                options: ["Load balancer", "Firewall", "Proxy server", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "Where is a cached copy of a web page most likely stored when a user revisits a site quickly?",
+                options: ["Web server", "User's local browser", "Internet service provider's cache", "Cloud storage"],
+                correct: 2
+            },
+            {
+                question: "What does the browser cache primarily store on a user's device?",
+                options: ["User login credentials", "It contains the browsing history of the associated website", "IP addresses of visited sites", "Cookies from unrelated websites"],
+                correct: 1
+            },
+            {
+                question: "What does a page fault indicate in virtual memory management?",
+                options: ["A page is corrupted", "Too many processes are running", "A page is not present in the main memory", "The hard disk is full"],
+                correct: 2
+            },
+            {
+                question: "Which type of memory retains data even when the power is turned off and is commonly used for long-term storage in computers?",
+                options: ["RAM", "Magnetic memory", "Cache memory", "Register memory"],
+                correct: 1
+            },
+            {
+                question: "Which component is primarily responsible for managing hardware resources and providing common services for computer programs?",
+                options: ["System management software", "Application software", "Database management system", "Network protocol"],
+                correct: 0
+            },
+            {
+                question: "What is typically managed by the kernel of an operating system?",
+                options: ["User interface design", "Operating system and other system management software", "Web browsing", "Document editing"],
+                correct: 1
+            },
+            {
+                question: "In the OSI model, which layer is responsible for the physical connection between devices and transmission of raw bit streams?",
+                options: ["Physical Layer", "Data Link Layer", "Network Layer", "Transport Layer"],
+                correct: 0
+            },
+            {
+                question: "Which of the following best describes mass customization?",
+                options: ["Same product for everyone in the market, no customization", "Tailor-made product for a specific group", "Same product for everyone in the market, tailor made product for everyone", "No product variation"],
+                correct: 2
+            },
+            {
+                question: "A customer who engages in personalized marketing by providing data is one who:",
+                options: ["Is willing to share personal details", "Avoids all marketing communication", "Only buys offline", "Prefers generic advertisements"],
+                correct: 0
+            },
+            {
+                question: "Marketing that allows two-way communication between company and customer is called:",
+                options: ["Interactive marketing", "Mass marketing", "Direct marketing", "Traditional marketing"],
+                correct: 0
+            },
+            {
+                question: "Which of the following is a benefit of supply chain integration?",
+                options: ["Reduced visibility", "Higher inventory costs", "Delayed response time", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "The first step in supply chain strategy development is to:",
+                options: ["Select suppliers", "Implement technology", "Reduce costs", "Establish objectives, policies, and operating footprint"],
+                correct: 3
+            },
+            {
+                question: "A supply chain where all stages are coordinated in real-time to meet customer demand efficiently is known as:",
+                options: ["Traditional supply chain", "Fragmented supply chain", "Synchronized Supply Chain", "Linear supply chain"],
+                correct: 2
+            },
+            {
+                question: "In Vendor Managed Inventory (VMI), which of the following occurs?",
+                options: ["Retailer manages supplier inventory", "Supplier has no access to retailer data", "Both planning and inventory level information from the retailer is seamlessly shared with the supplier", "Only pricing information is shared"],
+                correct: 2
+            },
+            {
+                question: "Which functionality is most critical in strategic supply chain transportation management?",
+                options: ["Strategic transportation functionality", "Tactical routing only", "Operational delivery scheduling", "Warehouse storage planning"],
+                correct: 0
+            },
+            {
+                question: "Omnichannel retailing includes:",
+                options: ["Online sales only", "In-store sales only", "Mobile app sales only", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "\"Buy online, pick up in store\" (BOPIS) is an example of:",
+                options: ["Pure e-commerce", "Retail storage with customer pickup", "Direct-to-consumer shipping", "Third-party fulfillment"],
+                correct: 1
+            },
+            {
+                question: "The entire process of selling, fulfilling, and tracking an online order falls under the umbrella of:",
+                options: ["Supply chain", "E-commerce", "Logistics", "Distribution"],
+                correct: 1
+            },
+            {
+                question: "Activities like receiving and handling goods are:",
+                options: ["Value chain activities", "Secondary activities", "Support activities", "None of the above"],
+                correct: 0
+            },
+            {
+                question: "A primary function of ERP software is to integrate and automate a company's entire:",
+                options: ["Supply chain", "Marketing department", "Human resources", "Finance only"],
+                correct: 0
+            },
+            {
+                question: "A business model must define its:",
+                options: ["Cost structure", "Revenue plan", "Value proposition", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "Netflix's core business strategy is:",
+                options: ["Pay-per-view model", "Advertising-based model", "Subscription-based model", "Freemium model"],
+                correct: 2
+            },
+            {
+                question: "According to procurement strategy, low-risk and low-value items are best purchased through:",
+                options: ["Direct negotiations", "Long-term contracts", "B2B market places", "Reverse auctions"],
+                correct: 2
+            },
+            {
+                question: "Yatra.com operates as a:",
+                options: ["Manufacturer", "Retailer", "Brokerage", "Wholesaler"],
+                correct: 2
+            },
+            {
+                question: "In Gartner Hype Cycle, the \"Plateau of Productivity\" phase means:",
+                options: ["Product is at peak hype", "Product has failed", "The disillusionment about the product is over, it is mature and adopted in the market", "Product is just launched"],
+                correct: 2
+            },
+            {
+                question: "ITC's eChoupal initiative was a landmark project in re-engineering the agricultural:",
+                options: ["Marketing strategy", "Supply chain", "Pricing model", "Distribution network"],
+                correct: 1
+            },
+            {
+                question: "When an individual citizen pays taxes to the government, it is a:",
+                options: ["B2G transaction", "G2C transaction", "C2G transaction", "C2B transaction"],
+                correct: 2
+            },
+            {
+                question: "Which of the following is not a part of the Enterprise Resource Planning (ERP) system?",
+                options: ["Manufacturing", "Customer relations", "Finance", "Warehouse management"],
+                correct: 1
+            },
+            {
+                question: "Which one of the following does not happen when you book an air ticket and receive it online?",
+                options: ["Information flow", "Material flow", "Money flow", "Data flow"],
+                correct: 1
+            },
+            {
+                question: "Data scientists belong to ________ level of management, whereas data workers belong to ________ level.",
+                options: ["Middle, operational", "Top, middle", "Operational, middle", "Top, operational"],
+                correct: 0
+            },
+            {
+                question: "Which of the following entities is a stakeholder of a company?",
+                options: ["Suppliers", "Customers", "Government", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "What is information?",
+                options: ["Processed data", "Data with meaning", "Answers who, what, where, when", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "Which one of the below is not a resource for an information system?",
+                options: ["Hardware", "Software", "Building infrastructure", "Data"],
+                correct: 2
+            },
+            {
+                question: "Which of the following types of the information system is responsible for capturing various data generated during operational activities of the organization?",
+                options: ["TPS", "MIS", "DSS", "EIS"],
+                correct: 0
+            },
+            {
+                question: "Determining special offers to customers is a decision taken by:",
+                options: ["Top Management", "Operational Management", "Middle Management", "Data workers"],
+                correct: 2
+            },
+            {
+                question: "Grade sheet generation is ______ activity, whereas grade entry is ______ activity.",
+                options: ["TPS, MIS", "MIS, DSS", "DSS, TPS", "MIS, TPS"],
+                correct: 3
+            },
+            {
+                question: "Google map provides you the shortest yet less crowded path. It is an example of:",
+                options: ["TPS", "MIS", "EIS", "DSS"],
+                correct: 3
+            },
+            {
+                question: "Which of the following is not a knowledge representation method in expert systems?",
+                options: ["Hardware based", "Rule-based", "Case-based", "Frame-based"],
+                correct: 0
+            },
+            {
+                question: "Analyzing clickstream data for customer behavior modeling is a ___________ decision support scenario.",
+                options: ["Model driven", "Communication driven", "Document driven", "Data driven"],
+                correct: 3
+            },
+            {
+                question: "The quality characteristics of an information system for providing up-to-date whenever accesses, is termed as:",
+                options: ["Accuracy", "Timeliness", "Relevance", "Completeness"],
+                correct: 1
+            },
+            {
+                question: "Which of the following stakeholders of a company is not supposed to have access to the enterprise information portal?",
+                options: ["Managers", "Supervisors", "Government", "Clerks"],
+                correct: 2
+            },
+            {
+                question: "Which of the following activities can occur only in the context of e-procurement, but does not exist in the traditional procurement process?",
+                options: ["Supplier selection", "Purchase requisition", "Approval workflow automation", "Contract negotiation"],
+                correct: 2
+            },
+            {
+                question: "Which of the following is not an e-procurement model?",
+                options: ["B2B e-marketplace", "Supplier portal", "E-auction", "Internet C2B auctions"],
+                correct: 3
+            },
+            {
+                question: "During spend analysis, an integrated view of all the relevant data from different sources are aggregated. This process is called:",
+                options: ["Data Mining", "Data Processing", "Data Warehousing", "Data Analysis"],
+                correct: 2
+            },
+            {
+                question: "Minimum typical evaluations to consider in a supplier scorecard is:",
+                options: ["Quality of the product", "Performance over time (warranty)", "Reliability of delivery", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "Legal documents containing the price of the items to be procured and other terms and conditions is called:",
+                options: ["Purchase order", "Contracts", "Invoice", "Requisition"],
+                correct: 1
+            },
+            {
+                question: "What is purchase solicitation?",
+                options: ["Receiving bids from suppliers", "Paying for goods", "The process of requisition generation and communication with the purchase department", "Inventory management"],
+                correct: 2
+            },
+            {
+                question: "Which of the following is an example of external business risk while adopting e-procurement?",
+                options: ["Internal system failure", "Technical failure to connect with supplier driven e-catalogue", "Employee resistance", "Budget constraints"],
+                correct: 1
+            },
+            {
+                question: "E-procurement initiatives by any organization may hamper buyer-supplier relationship. This is kind of:",
+                options: ["Internal business risks", "External business risks", "Technical risks", "Financial risks"],
+                correct: 1
+            },
+            {
+                question: "Which of the following is a solution for \"Customer Service and Support\" in an e-commerce site?",
+                options: ["Help desk software", "Web-based self-service", "Both of the above", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "The process that allows greater responsiveness to customer needs through collaboration with customers, suppliers, and partners is called:",
+                options: ["Collaborative CRM", "Operational CRM", "Analytical CRM", "Strategic CRM"],
+                correct: 0
+            },
+            {
+                question: "What is a customer touchpoint?",
+                options: ["Any communication channel through which the customer can connect", "Only call centers", "Only websites", "Only toll-free numbers"],
+                correct: 0
+            },
+            {
+                question: "Investments needed for technological integration of e-procurement systems with the existing information infrastructure can be termed as:",
+                options: ["Business risk", "Financial risk", "Technical risk", "Operational risk"],
+                correct: 2
+            },
+            {
+                question: "What is the key difference between Mass Marketing and Customized Marketing?",
+                options: ["Same product for everyone in the market, same product for everyone", "Tailor made product for everyone, same product for everyone", "Same product for everyone in the market, tailor made product for everyone", "Tailor made product for everyone, tailor made product for everyone"],
+                correct: 2
+            },
+            {
+                question: "A customer who is a \"Privacy Protector\" in the context of personalized marketing:",
+                options: ["Is willing to share personal details", "Avoids sharing any personal information", "Shares data only with trusted brands", "Prefers anonymous browsing only"],
+                correct: 0
+            },
+            {
+                question: "Which of the following is also known as \"One-to-One Marketing\"?",
+                options: ["Interactive marketing", "Mass marketing", "Relationship marketing", "Direct marketing"],
+                correct: 0
+            },
+            {
+                question: "Which of the following is a benefit of personalization in marketing?",
+                options: ["Increased customer loyalty", "Higher conversion rates", "Improved customer experience", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "What is the first step in designing a supply chain strategy?",
+                options: ["Select suppliers and partners", "Implement technology solutions", "Monitor performance metrics", "Establish objectives, policies, and operating footprint"],
+                correct: 3
+            },
+            {
+                question: "What is the term used for a supply chain where all partners work in a highly coordinated manner to optimize performance?",
+                options: ["Integrated Supply Chain", "Agile Supply Chain", "Synchronized Supply Chain", "Lean Supply Chain"],
+                correct: 2
+            },
+            {
+                question: "Which of the following are types of reverse logistics activities?",
+                options: ["Returns management", "Refurbishment and remanufacturing", "Recycling and disposal", "All of the above"],
+                correct: 3
+            },
+            {
+                question: "Which distribution model involves the retailer holding inventory but allowing customers to pick up orders placed online?",
+                options: ["Direct-to-consumer shipping", "Retail storage with customer pickup", "Third-party fulfillment", "Drop shipping"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let attempted = 0;
+        let shuffledQuestions = [];
+        let answered = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        function initQuiz() {
+            shuffledQuestions = shuffleArray(questions);
+            currentQuestionIndex = 0;
+            score = 0;
+            attempted = 0;
+            answered = false;
+            updateScore();
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex >= shuffledQuestions.length) {
+                showCompletionScreen();
+                return;
+            }
+
+            answered = false;
+            const question = shuffledQuestions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = `Question ${currentQuestionIndex + 1} of ${shuffledQuestions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Shuffle options
+            const optionsWithIndex = question.options.map((opt, idx) => ({ text: opt, originalIndex: idx }));
+            const shuffledOptions = shuffleArray(optionsWithIndex);
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            shuffledOptions.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option.text;
+                optionDiv.dataset.originalIndex = option.originalIndex;
+                optionDiv.onclick = () => selectOption(optionDiv, option.originalIndex, question.correct);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function selectOption(selectedElement, selectedIndex, correctIndex) {
+            if (answered) return;
+            
+            answered = true;
+            attempted++;
+            
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => {
+                opt.classList.add('disabled');
+                const optIndex = parseInt(opt.dataset.originalIndex);
+                if (optIndex === correctIndex) {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            if (selectedIndex === correctIndex) {
+                score++;
+                selectedElement.classList.add('correct');
+            } else {
+                selectedElement.classList.add('incorrect');
+            }
+            
+            updateScore();
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = `Score: ${score}/${attempted}`;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function showCompletionScreen() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('completionScreen').classList.remove('hidden');
+            
+            const percentage = attempted > 0 ? Math.round((score / attempted) * 100) : 0;
+            document.getElementById('finalScore').textContent = `${score}/${attempted} (${percentage}%)`;
+        }
+
+        function restartQuiz() {
+            document.getElementById('quizContainer').classList.remove('hidden');
+            document.getElementById('completionScreen').classList.add('hidden');
+            initQuiz();
+        }
+
+        // Initialize quiz on page load
+        window.onload = initQuiz;
+    </script>
+</body>
+</html>
